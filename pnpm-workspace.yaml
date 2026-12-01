@@ -1,0 +1,4 @@
+# pnpm 11 fails an install that has unreviewed dependency build scripts. unrs-resolver's postinstall
+# only checks that its prebuilt native binding (an optional dependency) is present, so it does not need to run.
+allowBuilds:
+  unrs-resolver: false

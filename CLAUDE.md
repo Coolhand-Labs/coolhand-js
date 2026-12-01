@@ -3,16 +3,19 @@
 ## Setup
 
 ```bash
-npm install
+corepack enable # once per machine; pnpm's version is pinned by `packageManager` in package.json
+pnpm install
 ```
+
+pnpm 11 needs Node 22.13+. `test.yml` installs with Node 24 and runs the tests and build on the Node 18/20/22 matrix by calling `node_modules/.bin/jest` and `node_modules/.bin/webpack` directly, not through `pnpm run`. If you change a test or build script's flags in `package.json`, change them in `test.yml` too.
 
 ## Verify before committing
 
 ```bash
-npm run lint && npm run typecheck && npm test
+pnpm run lint && pnpm run typecheck && pnpm test
 ```
 
-This mirrors what CI runs (`.github/workflows/lint.yml` and `test.yml` run lint+typecheck and tests as separate jobs). A green run of all three means a green CI run. Before a release, also run `npm run test:bundle` and `npm run test:a11y` — `release.yml` builds and tests the actual bundle, and the accessibility suite isn't part of the default `npm test` gate.
+This mirrors what CI runs (`.github/workflows/lint.yml` and `test.yml` run lint+typecheck and tests as separate jobs). A green run of all three means a green CI run. Before a release, also run `pnpm run test:bundle` and `pnpm run test:a11y` — `release.yml` builds and tests the actual bundle, and the accessibility suite isn't part of the default `pnpm test` gate.
 
 For an iterative review-and-fix pass over a branch's diff, use `/loop-review`. For the release event itself (triage open PRs, merge, changelog/version, red-team, validate, open the release PR), use `/prep-release`.
 
@@ -25,21 +28,21 @@ Per-PR changelog edits create merge conflicts across concurrent branches for no 
 ## Running individual tools
 
 ```bash
-npm run dev # Dev server at http://localhost:3333 (open examples/index.html to test)
-npm run build # Production build -> dist/coolhand.min.js
-npm run build:dev # Development build (unminified)
-npm run typecheck # TypeScript type check (tsc --noEmit)
-npm run lint # ESLint on src/
-npm run lint:fix # ESLint with auto-fix
-npm run format # Prettier --write on src/**/*.ts
-npm run format:check # Prettier --check
-npm test # Full Jest test suite (jsdom)
-npm test -- path/to/test # Run a single test file
-npm run test:watch # Jest in watch mode
-npm run test:coverage # Jest with coverage report
-npm run test:a11y # Accessibility-only tests (jest-axe)
-npm run test:bundle # Smoke test the built dist/coolhand.min.js bundle
-npm run clean # Remove dist/ and coverage/
+pnpm run dev # Dev server at http://localhost:3333 (open examples/index.html to test)
+pnpm run build # Production build -> dist/coolhand.min.js
+pnpm run build:dev # Development build (unminified)
+pnpm run typecheck # TypeScript type check (tsc --noEmit)
+pnpm run lint # ESLint on src/
+pnpm run lint:fix # ESLint with auto-fix
+pnpm run format # Prettier --write on src/**/*.ts
+pnpm run format:check # Prettier --check
+pnpm test # Full Jest test suite (jsdom)
+pnpm test path/to/test # Run a single test file
+pnpm run test:watch # Jest in watch mode
+pnpm run test:coverage # Jest with coverage report
+pnpm run test:a11y # Accessibility-only tests (jest-axe)
+pnpm run test:bundle # Smoke test the built dist/coolhand.min.js bundle
+pnpm run clean # Remove dist/ and coverage/
 ```
 
 For secure-cookie (fingerprinting) testing locally, see the HTTPS setup steps in `CONTRIBUTING.md`.

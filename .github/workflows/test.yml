@@ -22,23 +22,49 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Use Node.js 24 to install dependencies
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # pnpm 11 needs Node >= 22.13, so it only runs the install above. The steps below put the matrix
+      # Node on PATH and call the tool binaries directly (not through `pnpm run`), so the tests and
+      # build still run on every supported Node version. Keep the flags in step with package.json.
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
 
       - name: Run tests
-        run: npm test
+        run: node_modules/.bin/jest
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
 
       - name: Run tests with coverage
-        run: npm run test:coverage
+        run: node_modules/.bin/jest --coverage
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
 
       - name: Build
-        run: npm run build
+        run: node_modules/.bin/webpack
 
       - name: Verify build output
         run: |
@@ -47,4 +73,6 @@ jobs:
           test -f dist/coolhand.min.js || exit 1
 
       - name: Test minified bundle
-        run: npm run test:bundle
+        run: node_modules/.bin/jest --testPathIgnorePatterns='/node_modules/' --testPathPatterns=bundle.test.ts
+        env:
+          NODE_OPTIONS: --experimental-vm-modules

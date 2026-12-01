@@ -39,7 +39,7 @@ mkcert -key-file localhost-key.pem -cert-file localhost.pem localhost 127.0.0.1 
 if [ -f "localhost.pem" ] && [ -f "localhost-key.pem" ]; then
     echo -e "${GREEN}✓ SSL certificates generated successfully!${NC}"
     echo ""
-    echo "You can now run 'npm run dev' and access the site via https://localhost:3333"
+    echo "You can now run 'pnpm run dev' and access the site via https://localhost:3333"
 else
     echo -e "${RED}Error: Failed to generate certificates${NC}"
     exit 1

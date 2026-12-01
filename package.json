@@ -2,6 +2,7 @@
   "name": "coolhand",
   "version": "0.6.1",
   "description": "Lightweight, UX-optimized widget for collecting human feedback on AI outputs",
+  "packageManager": "pnpm@11.29.0",
   "main": "dist/coolhand.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -18,7 +19,7 @@
     "test:a11y": "NODE_OPTIONS='--experimental-vm-modules' jest --testPathPatterns=accessibility",
     "test:bundle": "NODE_OPTIONS='--experimental-vm-modules' jest --testPathIgnorePatterns='/node_modules/' --testPathPatterns=bundle.test.ts",
     "clean": "rm -rf dist coverage",
-    "prepublishOnly": "npm run clean && npm run lint && npm run test && npm run build"
+    "prepublishOnly": "pnpm run clean && pnpm run lint && pnpm run test && pnpm run build"
   },
   "keywords": [
     "coolhand",
@@ -43,6 +44,8 @@
     "url": "https://github.com/Coolhand-Labs/coolhand-js/issues"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@jest/globals": "^30.2.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@types/jest": "^30.0.0",
     "@types/jest-axe": "^3.5.9",
