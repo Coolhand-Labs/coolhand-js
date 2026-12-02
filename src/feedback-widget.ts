@@ -394,7 +394,7 @@ export class FeedbackWidget {
       this.handleKeyboardNavigation(e);
     });
 
-    this.boundDocumentClickHandler = (e: Event) => {
+    this.boundDocumentClickHandler = (e: Event): void => {
       // Use composedPath() to correctly detect clicks inside Shadow DOM
       const path = e.composedPath();
       const clickedInsideWidget = path.includes(root);
@@ -412,7 +412,7 @@ export class FeedbackWidget {
     document.addEventListener('click', this.boundDocumentClickHandler);
 
     // Global escape key handler
-    this.boundDocumentKeydownHandler = (e: KeyboardEvent) => {
+    this.boundDocumentKeydownHandler = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         if (this.isShowingExplanation) {
           this.closeExplanationUI();
