@@ -17,7 +17,7 @@ pnpm run lint && pnpm run typecheck && pnpm test
 
 This mirrors what CI runs (`.github/workflows/lint.yml` and `test.yml` run lint+typecheck and tests as separate jobs). A green run of all three means a green CI run. Before a release, also run `pnpm run test:bundle` and `pnpm run test:a11y` — `release.yml` builds and tests the actual bundle, and the accessibility suite isn't part of the default `pnpm test` gate.
 
-For an iterative review-and-fix pass over a branch's diff, use `/loop-review`. For the release event itself (triage open PRs, merge, changelog/version, red-team, validate, open the release PR), use `/prep-release`.
+For an iterative review-and-fix pass over a branch's diff, use `/loop-review`. For the release event itself (triage open PRs, merge, changelog/version, red-team, validate, open the release PR), use `/prep-release`. Once the release PR is reviewed, `/finish-release` merges it, tags, and adds the release notes (the tag push is what publishes to npm).
 
 ## Changelog and versioning
 
