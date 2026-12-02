@@ -26,8 +26,10 @@ function isValidEntry(entry: unknown): entry is PartialFeedbackEntry {
   return (
     typeof range === 'object' &&
     range !== null &&
-    Number.isFinite(range.startOffset) &&
-    Number.isFinite(range.endOffset) &&
+    Number.isInteger(range.startOffset) &&
+    Number.isInteger(range.endOffset) &&
+    range.startOffset >= 0 &&
+    range.startOffset <= range.endOffset &&
     typeof feedbackType === 'string' &&
     FEEDBACK_TYPES.includes(feedbackType) &&
     (explanation === undefined || typeof explanation === 'string')

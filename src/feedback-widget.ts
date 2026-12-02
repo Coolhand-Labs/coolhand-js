@@ -66,6 +66,8 @@ export class FeedbackWidget {
   private isInputElement: boolean = false;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private boundInputHandler: ((e: Event) => void) | null = null;
+  private boundDocumentClickHandler: ((e: Event) => void) | null = null;
+  private boundDocumentKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
   private boundBlurHandler: ((e: Event) => void) | null = null;
 
   // Widget style ("overlay", "pixel", or "hidden")
@@ -373,7 +375,7 @@ export class FeedbackWidget {
       this.handleKeyboardNavigation(e);
     });
 
-    document.addEventListener('click', (e: Event) => {
+    this.boundDocumentClickHandler = (e: Event) => {
       // Use composedPath() to correctly detect clicks inside Shadow DOM
       const path = e.composedPath();
       const clickedInsideWidget = path.includes(root);
@@ -387,10 +389,11 @@ export class FeedbackWidget {
           this.hideOptions();
         }
       }
-    });
+    };
+    document.addEventListener('click', this.boundDocumentClickHandler);
 
     // Global escape key handler
-    document.addEventListener('keydown', (e: KeyboardEvent) => {
+    this.boundDocumentKeydownHandler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (this.isShowingExplanation) {
           this.closeExplanationUI();
@@ -400,7 +403,8 @@ export class FeedbackWidget {
           this.hideOptions();
         }
       }
-    });
+    };
+    document.addEventListener('keydown', this.boundDocumentKeydownHandler);
   }
 
   /**
@@ -1326,6 +1330,16 @@ export class FeedbackWidget {
     if (this.explanationDebounceTimer) {
       clearTimeout(this.explanationDebounceTimer);
       this.explanationDebounceTimer = null;
+    }
+
+    // Remove document-level listeners added in setupEventListeners
+    if (this.boundDocumentClickHandler) {
+      document.removeEventListener('click', this.boundDocumentClickHandler);
+      this.boundDocumentClickHandler = null;
+    }
+    if (this.boundDocumentKeydownHandler) {
+      document.removeEventListener('keydown', this.boundDocumentKeydownHandler);
+      this.boundDocumentKeydownHandler = null;
     }
 
     // Remove input monitoring event listeners

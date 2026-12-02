@@ -69,15 +69,12 @@ export class CoolhandFeedback {
     // Store global API URL override if provided
     this.apiUrl = options.apiUrl || null;
 
-    // Store global client unique ID if provided
-    if (options.clientUniqueId) {
-      this.clientUniqueId = options.clientUniqueId;
-    }
+    // Store global client unique ID if provided (reset on every init so a
+    // previous user's ID doesn't carry over)
+    this.clientUniqueId = options.clientUniqueId || null;
 
-    // Store global creator unique ID if provided
-    if (options.creatorUniqueId) {
-      this.creatorUniqueId = options.creatorUniqueId;
-    }
+    // Store global creator unique ID if provided (reset on every init)
+    this.creatorUniqueId = options.creatorUniqueId || null;
 
     // Store global widget style if provided
     this.widgetStyle = options.widgetStyle || null;
@@ -579,6 +576,7 @@ export class CoolhandFeedback {
       const manager = this.partialManagers.get(element);
       if (manager) {
         manager.destroy();
+        this.partialManagers.delete(element);
       }
     });
     this.partialFeedbackElements.clear();

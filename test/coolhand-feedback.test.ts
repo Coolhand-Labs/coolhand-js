@@ -393,4 +393,59 @@ describe('CoolhandFeedback', () => {
       debugSpy.mockRestore();
     });
   });
+  describe('re-init and cleanup', () => {
+    it('should not carry clientUniqueId/creatorUniqueId over to a later init() without them', () => {
+      coolhand.init('test-api-key', {
+        autoAttach: false,
+        clientUniqueId: 'user-a',
+        creatorUniqueId: 'creator-a',
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((coolhand as any).clientUniqueId).toBe('user-a');
+
+      coolhand.init('test-api-key', { autoAttach: false });
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((coolhand as any).clientUniqueId).toBeNull();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((coolhand as any).creatorUniqueId).toBeNull();
+    });
+
+    it('should drop destroyed partial managers so they are not reused', () => {
+      document.body.innerHTML =
+        '<div id="target" data-coolhand-allow-partial-feedback>Some AI output</div>';
+      const element = document.getElementById('target') as HTMLElement;
+      coolhand.init('test-api-key', { autoAttach: false });
+      coolhand.attachPartialFeedback(element);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((coolhand as any).partialManagers.has(element)).toBe(true);
+
+      coolhand.destroy();
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((coolhand as any).partialManagers.has(element)).toBe(false);
+    });
+
+    it.each([
+      ['negative startOffset', '{"startOffset":-1,"endOffset":4,"text":"This"}'],
+      ['start after end', '{"startOffset":6,"endOffset":2,"text":"This"}'],
+      ['fractional offset', '{"startOffset":0.5,"endOffset":4,"text":"This"}'],
+    ])('should ignore a stored partial-feedback entry with %s and keep auto-attaching', (_name, range) => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      document.body.innerHTML = `
+        <div id="bad" data-coolhand-allow-partial-feedback data-coolhand-partial-feedbacks='{"version":1,"entries":[{"id":1,"range":${range},"feedbackType":"up","createdAt":"2024-01-01T00:00:00Z"}]}'>This is some content.</div>
+        <div id="good" coolhand-feedback>Later element</div>
+      `;
+
+      expect(() => coolhand.init('test-api-key')).not.toThrow();
+
+      expect(document.querySelector('#bad .coolhand-partial-highlight')).toBeNull();
+      // Later elements still get attached, and the observer was installed
+      expect(document.querySelector('#good [data-coolhand-widget]')).not.toBeNull();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((coolhand as any).observer).not.toBeNull();
+
+      warnSpy.mockRestore();
+    });
+  });
 });
