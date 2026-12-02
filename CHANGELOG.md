@@ -5,6 +5,36 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] - 2026-12-02
+
+Hardening fixes from a whole-package security review, plus dependency and CI-action updates and a switch of the contributor tooling from npm to pnpm. No public API or option changes.
+
+### Security
+
+- A stored partial-feedback entry (`data-coolhand-partial-feedbacks`) with a negative, fractional, or inverted (`startOffset` greater than `endOffset`) range is now dropped instead of reaching `Range.setStart`. Previously such an entry on any element threw an `IndexSizeError` out of `init()`, which stopped the remaining elements from attaching and left the auto-attach `MutationObserver` uninstalled for the page. Migration note: entries with invalid offsets are now ignored rather than restored.
+- Calling `init()` again without `clientUniqueId` or `creatorUniqueId` now clears the values from the earlier call, matching how the other options already reset. Previously a previous user's IDs stayed attached to new feedback after a logout/login in a single-page app that re-initializes the widget.
+- A `FeedbackWidget`'s document-level `click` and `keydown` listeners are now removed when the widget is destroyed (`detach()` or re-init). Previously they kept the destroyed widget and its element alive and could still act on them.
+
+### Fixed
+
+- `destroy()` now also drops the destroyed partial-feedback managers, so a later `attachPartialFeedback()` on the same element creates a fresh manager instead of returning the destroyed one.
+
+### Changed
+
+- Contributor tooling and CI now use pnpm (`packageManager` is pinned in `package.json`; `package-lock.json` is replaced by `pnpm-lock.yaml`). The published package and its install instructions are unchanged, and the build output is byte-identical. Contributors need Node 22.13 or newer to run pnpm; the package itself is still tested on Node 18, 20 and 22 (#102)
+- Development tooling now needs newer Node versions: ESLint 10 requires Node 20.19 or newer, and webpack-dev-server 6 (`pnpm run dev`) requires Node 22.15 or newer. Neither affects the shipped bundle or the supported browser and consumer environments (#111, #107)
+
+### Internal
+
+- Bumped dev dependencies: jest, prettier, `@babel/core`, terser, eslint 10 with typescript-eslint 8.74 (the lockfile's old typescript-eslint blocked ESLint 10, so the two are bumped together and `@eslint/js` is now declared explicitly), webpack-dev-server 6.1, and transitive dev-server and build packages (http-proxy-middleware, fast-uri, launch-editor, follow-redirects, compression, handlebars, proxy-addr, shell-quote, cross-spawn, qs, express, websocket-driver, webpack-dev-middleware). Several of these clear high and critical advisories in the dev-server toolchain; none are shipped dependencies (#103, #98, #97, #96, #95, #94, #93, #92, #87, #86, #73, #105, #106, #107, #108, #109, #110, #111)
+- Bumped the `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact` and `softprops/action-gh-release` GitHub Actions (still pinned by commit SHA) (#100, #91, #90, #89)
+- Reformatted `src/` with prettier 3.9.8 (formatting only)
+
+### Documentation
+
+- Renamed the contributor instructions file `CLAUDE.md` to `AGENTS.md` and updated references (#84)
+- The `prep-release` skill now credits outside and first-time contributors (#99)
+
 ## [0.6.1] - 2026-09-19
 
 Security and robustness fixes to the widget, plus the publish pipeline, CI hardening, and dependency updates. No public API or option changes.

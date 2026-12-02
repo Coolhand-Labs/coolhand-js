@@ -66,6 +66,9 @@ export class FeedbackWidget {
   private isInputElement: boolean = false;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
   private boundInputHandler: ((e: Event) => void) | null = null;
+  private boundDocumentClickHandler: ((e: Event) => void) | null = null;
+  private boundDocumentKeydownHandler: ((e: KeyboardEvent) => void) | null =
+    null;
   private boundBlurHandler: ((e: Event) => void) | null = null;
 
   // Widget style ("overlay", "pixel", or "hidden")
@@ -108,7 +111,9 @@ export class FeedbackWidget {
     this.useShadowDOM = this.supportsShadowDOM();
 
     // Determine widget style (priority: element attribute > options > default)
-    const styleAttr = targetElement.getAttribute(WIDGET_STYLE_ATTRIBUTE) as WidgetStyle | null;
+    const styleAttr = targetElement.getAttribute(
+      WIDGET_STYLE_ATTRIBUTE
+    ) as WidgetStyle | null;
     if (styleAttr === 'pixel' || styleAttr === 'hidden') {
       this.widgetStyle = styleAttr;
     } else if (options.widgetStyle) {
@@ -117,7 +122,10 @@ export class FeedbackWidget {
 
     // Set explanation sample rate (0-1, clamped)
     if (typeof options.explanationSample === 'number') {
-      this.explanationSample = Math.max(0, Math.min(1, options.explanationSample));
+      this.explanationSample = Math.max(
+        0,
+        Math.min(1, options.explanationSample)
+      );
     }
 
     // Set color scheme (default to 'light')
@@ -126,7 +134,9 @@ export class FeedbackWidget {
     }
 
     // Determine vertical placement (priority: element attribute > options > default)
-    const verticalAttr = targetElement.getAttribute(PLACEMENT_VERTICAL_ATTRIBUTE) as WidgetPlacementVertical | null;
+    const verticalAttr = targetElement.getAttribute(
+      PLACEMENT_VERTICAL_ATTRIBUTE
+    ) as WidgetPlacementVertical | null;
     if (verticalAttr === 'top' || verticalAttr === 'bottom') {
       this.placementVertical = verticalAttr;
     } else if (options.placementVertical) {
@@ -134,7 +144,9 @@ export class FeedbackWidget {
     }
 
     // Determine horizontal placement (priority: element attribute > options > default)
-    const horizontalAttr = targetElement.getAttribute(PLACEMENT_HORIZONTAL_ATTRIBUTE) as WidgetPlacementHorizontal | null;
+    const horizontalAttr = targetElement.getAttribute(
+      PLACEMENT_HORIZONTAL_ATTRIBUTE
+    ) as WidgetPlacementHorizontal | null;
     if (horizontalAttr === 'left' || horizontalAttr === 'right') {
       this.placementHorizontal = horizontalAttr;
     } else if (options.placementHorizontal) {
@@ -154,7 +166,10 @@ export class FeedbackWidget {
     // Set up input monitoring for textarea/input elements (even if widget is hidden)
     if (this.isInputElement) {
       // Store original output in a data attribute
-      this.targetElement.setAttribute(ORIGINAL_OUTPUT_ATTRIBUTE, this.originalText);
+      this.targetElement.setAttribute(
+        ORIGINAL_OUTPUT_ATTRIBUTE,
+        this.originalText
+      );
       this.setupInputMonitoring();
     }
   }
@@ -230,7 +245,10 @@ export class FeedbackWidget {
     if (effectiveScheme === 'system') {
       // Check system preference
       if (typeof window !== 'undefined' && window.matchMedia) {
-        effectiveScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        effectiveScheme = window.matchMedia('(prefers-color-scheme: dark)')
+          .matches
+          ? 'dark'
+          : 'light';
       } else {
         effectiveScheme = 'light';
       }
@@ -259,7 +277,8 @@ export class FeedbackWidget {
   private render(root: ShadowRoot | HTMLElement): void {
     const uniqueId = `coolhand-${Math.random().toString(36).substr(2, 9)}`;
     const optionsPanelId = `${uniqueId}-options`;
-    const pixelModeClass = this.widgetStyle === 'pixel' ? ' coolhand-pixel-mode' : '';
+    const pixelModeClass =
+      this.widgetStyle === 'pixel' ? ' coolhand-pixel-mode' : '';
     const colorSchemeClass = this.getColorSchemeClass();
     const placementClasses = this.getPlacementClasses();
 
@@ -339,7 +358,9 @@ export class FeedbackWidget {
     this.feedbackButtons = root.querySelectorAll('.coolhand-option');
 
     if (!this.trigger || !this.optionsPanel || !closeBtn) {
-      console.error('[CoolhandJS] Error: Could not find required widget elements');
+      console.error(
+        '[CoolhandJS] Error: Could not find required widget elements'
+      );
       return;
     }
 
@@ -373,7 +394,7 @@ export class FeedbackWidget {
       this.handleKeyboardNavigation(e);
     });
 
-    document.addEventListener('click', (e: Event) => {
+    this.boundDocumentClickHandler = (e: Event): void => {
       // Use composedPath() to correctly detect clicks inside Shadow DOM
       const path = e.composedPath();
       const clickedInsideWidget = path.includes(root);
@@ -387,10 +408,11 @@ export class FeedbackWidget {
           this.hideOptions();
         }
       }
-    });
+    };
+    document.addEventListener('click', this.boundDocumentClickHandler);
 
     // Global escape key handler
-    document.addEventListener('keydown', (e: KeyboardEvent) => {
+    this.boundDocumentKeydownHandler = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         if (this.isShowingExplanation) {
           this.closeExplanationUI();
@@ -400,7 +422,8 @@ export class FeedbackWidget {
           this.hideOptions();
         }
       }
-    });
+    };
+    document.addEventListener('keydown', this.boundDocumentKeydownHandler);
   }
 
   /**
@@ -411,21 +434,24 @@ export class FeedbackWidget {
 
     const buttons = Array.from(this.feedbackButtons) as HTMLElement[];
     // In Shadow DOM, document.activeElement returns the host, so use shadowRoot.activeElement
-    const activeElement = this.shadowRoot?.activeElement ?? document.activeElement;
+    const activeElement =
+      this.shadowRoot?.activeElement ?? document.activeElement;
     const currentIndex = buttons.findIndex((btn) => btn === activeElement);
 
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowDown': {
         e.preventDefault();
-        const nextIndex = currentIndex < buttons.length - 1 ? currentIndex + 1 : 0;
+        const nextIndex =
+          currentIndex < buttons.length - 1 ? currentIndex + 1 : 0;
         buttons[nextIndex].focus();
         break;
       }
       case 'ArrowLeft':
       case 'ArrowUp': {
         e.preventDefault();
-        const prevIndex = currentIndex > 0 ? currentIndex - 1 : buttons.length - 1;
+        const prevIndex =
+          currentIndex > 0 ? currentIndex - 1 : buttons.length - 1;
         buttons[prevIndex].focus();
         break;
       }
@@ -452,7 +478,9 @@ export class FeedbackWidget {
       }
 
       // Check if feedback already exists - show summary view instead
-      const existingFeedbackId = this.targetElement.getAttribute(FEEDBACK_ID_ATTRIBUTE);
+      const existingFeedbackId = this.targetElement.getAttribute(
+        FEEDBACK_ID_ATTRIBUTE
+      );
       if (existingFeedbackId && this.selectedType) {
         this.showFeedbackSummary();
         return;
@@ -462,7 +490,9 @@ export class FeedbackWidget {
         this.optionsPanel.classList.add('expanded');
         this.optionsPanel.setAttribute('aria-hidden', 'false');
         // Focus first option for keyboard users
-        const firstOption = this.optionsPanel.querySelector('.coolhand-option') as HTMLElement;
+        const firstOption = this.optionsPanel.querySelector(
+          '.coolhand-option'
+        ) as HTMLElement;
         if (firstOption) firstOption.focus();
       }
     } else {
@@ -491,7 +521,8 @@ export class FeedbackWidget {
     if (!this.optionsPanel) return;
 
     this.isShowingSummary = true;
-    const existingExplanation = this.targetElement.getAttribute(EXPLANATION_ATTRIBUTE) || '';
+    const existingExplanation =
+      this.targetElement.getAttribute(EXPLANATION_ATTRIBUTE) || '';
 
     // Build the summary HTML with all three icons (selected one highlighted)
     const summaryHtml = `
@@ -529,12 +560,19 @@ export class FeedbackWidget {
     this.optionsPanel.setAttribute('aria-hidden', 'false');
 
     // Announce mode change to screen readers
-    this.announce('Showing your previous feedback. You can edit your rating or explanation.');
+    this.announce(
+      'Showing your previous feedback. You can edit your rating or explanation.'
+    );
 
     // Set up event listeners
-    const closeBtn = this.optionsPanel.querySelector('.coolhand-explanation-close');
-    const textarea = this.optionsPanel.querySelector('.coolhand-explanation-textarea') as HTMLTextAreaElement;
-    const feedbackButtons = this.optionsPanel.querySelectorAll('.coolhand-option');
+    const closeBtn = this.optionsPanel.querySelector(
+      '.coolhand-explanation-close'
+    );
+    const textarea = this.optionsPanel.querySelector(
+      '.coolhand-explanation-textarea'
+    ) as HTMLTextAreaElement;
+    const feedbackButtons =
+      this.optionsPanel.querySelectorAll('.coolhand-option');
     const submitBtn = this.optionsPanel.querySelector('.coolhand-submit-btn');
 
     if (closeBtn) {
@@ -548,7 +586,10 @@ export class FeedbackWidget {
       this.explanationText = existingExplanation;
       // Set via .value rather than interpolating into innerHTML so stored text can't inject markup
       textarea.value = existingExplanation;
-      textarea.addEventListener('input', this.handleExplanationInput.bind(this));
+      textarea.addEventListener(
+        'input',
+        this.handleExplanationInput.bind(this)
+      );
       textarea.addEventListener('blur', this.handleExplanationBlur.bind(this));
     }
 
@@ -583,7 +624,8 @@ export class FeedbackWidget {
     selectedBtn.classList.add('selected');
     selectedBtn.setAttribute('aria-checked', 'true');
 
-    const feedbackType = selectedBtn.dataset.feedback as FeedbackType | undefined;
+    const feedbackType = selectedBtn.dataset.feedback as
+      FeedbackType | undefined;
     if (!feedbackType) return;
 
     const feedbackValue = FEEDBACK_TYPE_TO_VALUE[feedbackType];
@@ -592,7 +634,8 @@ export class FeedbackWidget {
 
     // Update trigger icon
     if (this.trigger && this.selectedIconContainer) {
-      this.selectedIconContainer.innerHTML = FEEDBACK_TYPE_TO_ICON[feedbackType];
+      this.selectedIconContainer.innerHTML =
+        FEEDBACK_TYPE_TO_ICON[feedbackType];
       this.trigger.setAttribute('data-selected', feedbackType);
     }
 
@@ -719,7 +762,8 @@ export class FeedbackWidget {
     selectedBtn.classList.add('selected');
     selectedBtn.setAttribute('aria-checked', 'true');
 
-    const feedbackType = selectedBtn.dataset.feedback as FeedbackType | undefined;
+    const feedbackType = selectedBtn.dataset.feedback as
+      FeedbackType | undefined;
 
     if (!feedbackType) {
       console.error('[CoolhandJS] Error: Invalid feedback type');
@@ -733,7 +777,8 @@ export class FeedbackWidget {
 
     // Immediately update the trigger to show the selected feedback icon
     if (this.trigger && this.selectedIconContainer) {
-      this.selectedIconContainer.innerHTML = FEEDBACK_TYPE_TO_ICON[feedbackType];
+      this.selectedIconContainer.innerHTML =
+        FEEDBACK_TYPE_TO_ICON[feedbackType];
       this.trigger.setAttribute('data-selected', feedbackType);
       this.trigger.classList.add('has-feedback');
     }
@@ -773,7 +818,9 @@ export class FeedbackWidget {
    */
   private shouldShowExplanation(): boolean {
     // Check element attribute for override (float 0-1)
-    const attrValue = this.targetElement.getAttribute(EXPLANATION_PROMPT_ATTRIBUTE);
+    const attrValue = this.targetElement.getAttribute(
+      EXPLANATION_PROMPT_ATTRIBUTE
+    );
     let rate = this.explanationSample;
 
     if (attrValue !== null) {
@@ -805,7 +852,9 @@ export class FeedbackWidget {
     this.explanationText = '';
 
     // Get the selected feedback icon to show in header
-    const selectedIcon = this.selectedType ? FEEDBACK_TYPE_TO_ICON[this.selectedType] : '';
+    const selectedIcon = this.selectedType
+      ? FEEDBACK_TYPE_TO_ICON[this.selectedType]
+      : '';
 
     // Create explanation container HTML
     const explanationHtml = `
@@ -834,13 +883,22 @@ export class FeedbackWidget {
     this.optionsPanel.setAttribute('aria-hidden', 'false');
 
     // Store reference and attach events
-    this.explanationContainer = this.optionsPanel.querySelector('.coolhand-explanation-container');
-    const textarea = this.optionsPanel.querySelector('.coolhand-explanation-textarea') as HTMLTextAreaElement;
-    const closeBtn = this.optionsPanel.querySelector('.coolhand-explanation-close');
+    this.explanationContainer = this.optionsPanel.querySelector(
+      '.coolhand-explanation-container'
+    );
+    const textarea = this.optionsPanel.querySelector(
+      '.coolhand-explanation-textarea'
+    ) as HTMLTextAreaElement;
+    const closeBtn = this.optionsPanel.querySelector(
+      '.coolhand-explanation-close'
+    );
     const submitBtn = this.optionsPanel.querySelector('.coolhand-submit-btn');
 
     if (textarea) {
-      textarea.addEventListener('input', this.handleExplanationInput.bind(this));
+      textarea.addEventListener(
+        'input',
+        this.handleExplanationInput.bind(this)
+      );
       textarea.addEventListener('blur', this.handleExplanationBlur.bind(this));
       // Focus the textarea for immediate typing
       setTimeout(() => textarea.focus(), 50);
@@ -931,9 +989,13 @@ export class FeedbackWidget {
     const explanation = this.explanationText.trim();
     if (!explanation) return;
 
-    const existingFeedbackId = this.targetElement.getAttribute(FEEDBACK_ID_ATTRIBUTE);
+    const existingFeedbackId = this.targetElement.getAttribute(
+      FEEDBACK_ID_ATTRIBUTE
+    );
     if (!existingFeedbackId) {
-      console.error('[CoolhandJS] Cannot send explanation: no feedback ID found');
+      console.error(
+        '[CoolhandJS] Cannot send explanation: no feedback ID found'
+      );
       return;
     }
 
@@ -947,19 +1009,23 @@ export class FeedbackWidget {
     };
 
     if (this.options.clientUniqueId) {
-      payload.llm_request_log_feedback.client_unique_id = this.options.clientUniqueId;
+      payload.llm_request_log_feedback.client_unique_id =
+        this.options.clientUniqueId;
     }
 
     if (this.options.creatorUniqueId) {
-      payload.llm_request_log_feedback.creator_unique_id = this.options.creatorUniqueId;
+      payload.llm_request_log_feedback.creator_unique_id =
+        this.options.creatorUniqueId;
     }
 
     if (this.options.coolhandFingerprintId) {
-      payload.llm_request_log_feedback.coolhand_fingerprint_id = this.options.coolhandFingerprintId;
+      payload.llm_request_log_feedback.coolhand_fingerprint_id =
+        this.options.coolhandFingerprintId;
     }
 
     if (this.options.workloadId) {
-      payload.llm_request_log_feedback.workload_hashid = this.options.workloadId;
+      payload.llm_request_log_feedback.workload_hashid =
+        this.options.workloadId;
     }
 
     // Set aria-busy during API call
@@ -968,15 +1034,18 @@ export class FeedbackWidget {
     }
 
     try {
-      const response = await fetch(`${this.apiUrl}/${encodeURIComponent(existingFeedbackId)}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-API-Key': this.apiKey,
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+      const response = await fetch(
+        `${this.apiUrl}/${encodeURIComponent(existingFeedbackId)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': this.apiKey,
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -1046,7 +1115,9 @@ export class FeedbackWidget {
    * Send feedback to the API (creates new or updates existing)
    */
   private async sendFeedback(feedbackValue: FeedbackValue): Promise<void> {
-    const existingFeedbackId = this.targetElement.getAttribute(FEEDBACK_ID_ATTRIBUTE);
+    const existingFeedbackId = this.targetElement.getAttribute(
+      FEEDBACK_ID_ATTRIBUTE
+    );
     const isUpdate = !!existingFeedbackId;
 
     const payload: FeedbackApiPayload = {
@@ -1058,19 +1129,23 @@ export class FeedbackWidget {
     };
 
     if (this.options.clientUniqueId) {
-      payload.llm_request_log_feedback.client_unique_id = this.options.clientUniqueId;
+      payload.llm_request_log_feedback.client_unique_id =
+        this.options.clientUniqueId;
     }
 
     if (this.options.creatorUniqueId) {
-      payload.llm_request_log_feedback.creator_unique_id = this.options.creatorUniqueId;
+      payload.llm_request_log_feedback.creator_unique_id =
+        this.options.creatorUniqueId;
     }
 
     if (this.options.coolhandFingerprintId) {
-      payload.llm_request_log_feedback.coolhand_fingerprint_id = this.options.coolhandFingerprintId;
+      payload.llm_request_log_feedback.coolhand_fingerprint_id =
+        this.options.coolhandFingerprintId;
     }
 
     if (this.options.workloadId) {
-      payload.llm_request_log_feedback.workload_hashid = this.options.workloadId;
+      payload.llm_request_log_feedback.workload_hashid =
+        this.options.workloadId;
     }
 
     // Determine URL and method based on whether we're updating or creating
@@ -1199,15 +1274,20 @@ export class FeedbackWidget {
     // Only send if element is input/textarea
     if (!this.isInputElement) return;
 
-    const element = this.targetElement as HTMLInputElement | HTMLTextAreaElement;
+    const element = this.targetElement as
+      HTMLInputElement | HTMLTextAreaElement;
     const currentValue = element.value.trim();
-    const originalOutput = this.targetElement.getAttribute(ORIGINAL_OUTPUT_ATTRIBUTE) || this.originalText;
+    const originalOutput =
+      this.targetElement.getAttribute(ORIGINAL_OUTPUT_ATTRIBUTE) ||
+      this.originalText;
 
     // Don't send if content hasn't changed from original
     if (currentValue === originalOutput) return;
 
     // Check if we have an existing feedback ID
-    const existingFeedbackId = this.targetElement.getAttribute(FEEDBACK_ID_ATTRIBUTE);
+    const existingFeedbackId = this.targetElement.getAttribute(
+      FEEDBACK_ID_ATTRIBUTE
+    );
 
     const payload: FeedbackApiPayload = {
       llm_request_log_feedback: {
@@ -1219,19 +1299,23 @@ export class FeedbackWidget {
     };
 
     if (this.options.clientUniqueId) {
-      payload.llm_request_log_feedback.client_unique_id = this.options.clientUniqueId;
+      payload.llm_request_log_feedback.client_unique_id =
+        this.options.clientUniqueId;
     }
 
     if (this.options.creatorUniqueId) {
-      payload.llm_request_log_feedback.creator_unique_id = this.options.creatorUniqueId;
+      payload.llm_request_log_feedback.creator_unique_id =
+        this.options.creatorUniqueId;
     }
 
     if (this.options.coolhandFingerprintId) {
-      payload.llm_request_log_feedback.coolhand_fingerprint_id = this.options.coolhandFingerprintId;
+      payload.llm_request_log_feedback.coolhand_fingerprint_id =
+        this.options.coolhandFingerprintId;
     }
 
     if (this.options.workloadId) {
-      payload.llm_request_log_feedback.workload_hashid = this.options.workloadId;
+      payload.llm_request_log_feedback.workload_hashid =
+        this.options.workloadId;
     }
 
     // Use PATCH if we have an existing ID, POST otherwise
@@ -1302,7 +1386,10 @@ export class FeedbackWidget {
       let effectiveScheme = colorScheme;
       if (effectiveScheme === 'system') {
         if (typeof window !== 'undefined' && window.matchMedia) {
-          effectiveScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          effectiveScheme = window.matchMedia('(prefers-color-scheme: dark)')
+            .matches
+            ? 'dark'
+            : 'light';
         } else {
           effectiveScheme = 'light';
         }
@@ -1326,6 +1413,16 @@ export class FeedbackWidget {
     if (this.explanationDebounceTimer) {
       clearTimeout(this.explanationDebounceTimer);
       this.explanationDebounceTimer = null;
+    }
+
+    // Remove document-level listeners added in setupEventListeners
+    if (this.boundDocumentClickHandler) {
+      document.removeEventListener('click', this.boundDocumentClickHandler);
+      this.boundDocumentClickHandler = null;
+    }
+    if (this.boundDocumentKeydownHandler) {
+      document.removeEventListener('keydown', this.boundDocumentKeydownHandler);
+      this.boundDocumentKeydownHandler = null;
     }
 
     // Remove input monitoring event listeners

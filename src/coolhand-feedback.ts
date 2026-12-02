@@ -1,8 +1,24 @@
 import { FeedbackWidget } from './feedback-widget';
 import { PartialFeedbackManager } from './partial-feedback-manager';
-import { getOrCreateFingerprintId, hasFeedbackBeenViewed, markFeedbackAsViewed } from './cookie';
-import { MANUAL_ATTACH_ATTRIBUTE, PARTIAL_FEEDBACK_ATTRIBUTE, VERSION } from './constants';
-import type { InitOptions, AttachOptions, WidgetStyle, ColorScheme, WidgetPlacementVertical, WidgetPlacementHorizontal, PartialFeedbackOptions } from './types';
+import {
+  getOrCreateFingerprintId,
+  hasFeedbackBeenViewed,
+  markFeedbackAsViewed,
+} from './cookie';
+import {
+  MANUAL_ATTACH_ATTRIBUTE,
+  PARTIAL_FEEDBACK_ATTRIBUTE,
+  VERSION,
+} from './constants';
+import type {
+  InitOptions,
+  AttachOptions,
+  WidgetStyle,
+  ColorScheme,
+  WidgetPlacementVertical,
+  WidgetPlacementHorizontal,
+  PartialFeedbackOptions,
+} from './types';
 
 /**
  * CoolhandFeedback manages the overall feedback system
@@ -25,7 +41,8 @@ export class CoolhandFeedback {
   private placementHorizontal: WidgetPlacementHorizontal | null = null;
   private partialFeedbackOptions: PartialFeedbackOptions | null = null;
   private instances: WeakMap<HTMLElement, FeedbackWidget> = new WeakMap();
-  private partialManagers: WeakMap<HTMLElement, PartialFeedbackManager> = new WeakMap();
+  private partialManagers: WeakMap<HTMLElement, PartialFeedbackManager> =
+    new WeakMap();
   private attachedElements: Set<HTMLElement> = new Set();
   private partialFeedbackElements: Set<HTMLElement> = new Set();
   private observer: MutationObserver | null = null;
@@ -47,7 +64,9 @@ export class CoolhandFeedback {
 
     // No DOM to attach to (e.g. server-side rendering)
     if (typeof document === 'undefined') {
-      console.warn('[CoolhandJS] init() requires a browser environment; skipping.');
+      console.warn(
+        '[CoolhandJS] init() requires a browser environment; skipping.'
+      );
       return false;
     }
 
@@ -69,15 +88,12 @@ export class CoolhandFeedback {
     // Store global API URL override if provided
     this.apiUrl = options.apiUrl || null;
 
-    // Store global client unique ID if provided
-    if (options.clientUniqueId) {
-      this.clientUniqueId = options.clientUniqueId;
-    }
+    // Store global client unique ID if provided (reset on every init so a
+    // previous user's ID doesn't carry over)
+    this.clientUniqueId = options.clientUniqueId || null;
 
-    // Store global creator unique ID if provided
-    if (options.creatorUniqueId) {
-      this.creatorUniqueId = options.creatorUniqueId;
-    }
+    // Store global creator unique ID if provided (reset on every init)
+    this.creatorUniqueId = options.creatorUniqueId || null;
 
     // Store global widget style if provided
     this.widgetStyle = options.widgetStyle || null;
@@ -86,9 +102,10 @@ export class CoolhandFeedback {
     this.colorScheme = options.colorScheme || 'light';
 
     // Store global explanation sample rate if provided
-    this.explanationSample = typeof options.explanationSample === 'number'
-      ? Math.max(0, Math.min(1, options.explanationSample))
-      : null;
+    this.explanationSample =
+      typeof options.explanationSample === 'number'
+        ? Math.max(0, Math.min(1, options.explanationSample))
+        : null;
 
     // Store global placement settings if provided
     this.placementVertical = options.placementVertical || null;
@@ -356,7 +373,10 @@ export class CoolhandFeedback {
     if (!mergedOptions.colorScheme) {
       mergedOptions.colorScheme = this.colorScheme;
     }
-    if (mergedOptions.explanationSample === undefined && this.explanationSample !== null) {
+    if (
+      mergedOptions.explanationSample === undefined &&
+      this.explanationSample !== null
+    ) {
       mergedOptions.explanationSample = this.explanationSample;
     }
     if (!mergedOptions.coolhandFingerprintId && this.fingerprintId) {
@@ -366,7 +386,8 @@ export class CoolhandFeedback {
     // Apply auto-highlight if enabled and not already set
     if (mergedOptions.autoHighlight === undefined && this.autoHighlight) {
       mergedOptions.autoHighlight = true;
-      mergedOptions.onFirstInteraction = (): void => this.handleFirstInteraction();
+      mergedOptions.onFirstInteraction = (): void =>
+        this.handleFirstInteraction();
     }
 
     // Apply global placement settings if not provided
@@ -579,6 +600,7 @@ export class CoolhandFeedback {
       const manager = this.partialManagers.get(element);
       if (manager) {
         manager.destroy();
+        this.partialManagers.delete(element);
       }
     });
     this.partialFeedbackElements.clear();
@@ -629,6 +651,8 @@ export class CoolhandFeedback {
       }
     });
 
-    console.log('[CoolhandJS] First interaction detected, auto-highlights removed');
+    console.log(
+      '[CoolhandJS] First interaction detected, auto-highlights removed'
+    );
   }
 }

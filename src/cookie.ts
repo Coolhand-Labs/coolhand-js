@@ -31,7 +31,8 @@ interface CookieData {
 /**
  * UUID v4 validation regex
  */
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
  * Generate a UUID v4 string
@@ -41,12 +42,18 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9
  */
 export function generateUUID(): string {
   // Modern browsers (Chrome 92+, Firefox 95+, Safari 15.4+)
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.randomUUID === 'function'
+  ) {
     return crypto.randomUUID();
   }
 
   // Fallback for older browsers using crypto.getRandomValues
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+  if (
+    typeof crypto !== 'undefined' &&
+    typeof crypto.getRandomValues === 'function'
+  ) {
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
 
@@ -54,7 +61,9 @@ export function generateUUID(): string {
     bytes[6] = (bytes[6] & 0x0f) | 0x40; // Version 4
     bytes[8] = (bytes[8] & 0x3f) | 0x80; // Variant 10xx
 
-    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(
+      ''
+    );
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   }
 
@@ -168,7 +177,11 @@ function parseCookieData(cookieValue: string | null): CookieData | null {
   // Try to parse as JSON (new format)
   try {
     const data = JSON.parse(cookieValue);
-    if (data && typeof data.fingerprint === 'string' && isValidUUID(data.fingerprint)) {
+    if (
+      data &&
+      typeof data.fingerprint === 'string' &&
+      isValidUUID(data.fingerprint)
+    ) {
       return {
         fingerprint: data.fingerprint,
         feedbackViewed: data.feedbackViewed === true,
@@ -228,7 +241,11 @@ export function getOrCreateFingerprintId(): string | null {
   }
 
   // Always refresh the cookie to extend expiration (Safari ITP limits to 7 days)
-  const cookieSet = setCookie(COOKIE_NAME, serializeCookieData(data), COOKIE_MAX_AGE_DAYS);
+  const cookieSet = setCookie(
+    COOKIE_NAME,
+    serializeCookieData(data),
+    COOKIE_MAX_AGE_DAYS
+  );
 
   if (!cookieSet) {
     // HTTPS required - return null on HTTP
@@ -298,5 +315,9 @@ export function markFeedbackAsViewed(): boolean {
   }
 
   // Save updated cookie
-  return setCookie(COOKIE_NAME, serializeCookieData(cookieData), COOKIE_MAX_AGE_DAYS);
+  return setCookie(
+    COOKIE_NAME,
+    serializeCookieData(cookieData),
+    COOKIE_MAX_AGE_DAYS
+  );
 }

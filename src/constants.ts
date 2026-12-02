@@ -1,14 +1,18 @@
 /**
  * Coolhand API endpoint for feedback submission
  */
-export const COOLHAND_API_URL = 'https://coolhandlabs.com/api/v2/llm_request_log_feedbacks';
+export const COOLHAND_API_URL =
+  'https://coolhandlabs.com/api/v2/llm_request_log_feedbacks';
 
 /**
  * SDK version - injected from package.json at build time by webpack DefinePlugin
  * @see webpack.config.mjs
  */
 declare const __COOLHANDJS_VERSION__: string;
-export const VERSION = typeof __COOLHANDJS_VERSION__ !== 'undefined' ? __COOLHANDJS_VERSION__ : '0.0.0';
+export const VERSION =
+  typeof __COOLHANDJS_VERSION__ !== 'undefined'
+    ? __COOLHANDJS_VERSION__
+    : '0.0.0';
 
 /**
  * Attribute name for auto-attachment
@@ -43,7 +47,8 @@ export const EXPLANATION_ATTRIBUTE = 'data-coolhand-explanation';
 /**
  * Data attribute for explanation sample rate override (float 0-1)
  */
-export const EXPLANATION_PROMPT_ATTRIBUTE = 'data-coolhand-explanation-sample-rate';
+export const EXPLANATION_PROMPT_ATTRIBUTE =
+  'data-coolhand-explanation-sample-rate';
 
 /**
  * Debounce delay in milliseconds for input change events
@@ -68,12 +73,14 @@ export const PLACEMENT_VERTICAL_ATTRIBUTE = 'data-coolhand-placement-vertical';
 /**
  * Data attribute for widget horizontal placement ("left" or "right")
  */
-export const PLACEMENT_HORIZONTAL_ATTRIBUTE = 'data-coolhand-placement-horizontal';
+export const PLACEMENT_HORIZONTAL_ATTRIBUTE =
+  'data-coolhand-placement-horizontal';
 
 /**
  * Data attribute to enable partial feedback on an element
  */
-export const PARTIAL_FEEDBACK_ATTRIBUTE = 'data-coolhand-allow-partial-feedback';
+export const PARTIAL_FEEDBACK_ATTRIBUTE =
+  'data-coolhand-allow-partial-feedback';
 
 /**
  * Data attribute for storing partial feedbacks JSON

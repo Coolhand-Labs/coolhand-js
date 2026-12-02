@@ -495,6 +495,26 @@ describe('FeedbackWidget', () => {
 
       expect(element.querySelector('[data-coolhand-widget]')).toBeNull();
     });
+
+    it('should remove its document-level click and keydown listeners', () => {
+      const addSpy = jest.spyOn(document, 'addEventListener');
+      const removeSpy = jest.spyOn(document, 'removeEventListener');
+
+      widget = new FeedbackWidget(element, 'Test content', 'test-api-key');
+      const added = addSpy.mock.calls
+        .filter(([type]) => type === 'click' || type === 'keydown')
+        .map(([type, handler]) => [type, handler]);
+      expect(added.length).toBeGreaterThanOrEqual(2);
+
+      widget.destroy();
+
+      for (const [type, handler] of added) {
+        expect(removeSpy).toHaveBeenCalledWith(type, handler);
+      }
+
+      addSpy.mockRestore();
+      removeSpy.mockRestore();
+    });
   });
 
   describe('non-Shadow DOM fallback', () => {
