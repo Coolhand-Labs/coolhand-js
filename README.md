@@ -44,7 +44,7 @@ Include via jsDelivr - these automatically mirror the npm package:
 
 ```html
 <!-- jsDelivr (recommended) -->
-<script src="https://cdn.jsdelivr.net/npm/coolhand@0.6.1/dist/coolhand.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/coolhand@0.6.2/dist/coolhand.min.js"></script>
 
 <!-- Latest version (auto-updates) -->
 <script src="https://cdn.jsdelivr.net/npm/coolhand/dist/coolhand.min.js"></script>
@@ -53,7 +53,7 @@ Include via jsDelivr - these automatically mirror the npm package:
 Or via GitHub releases:
 
 ```html
-<script src="https://github.com/Coolhand-Labs/coolhand-js/releases/download/v0.6.1/coolhand.min.js"></script>
+<script src="https://github.com/Coolhand-Labs/coolhand-js/releases/download/v0.6.2/coolhand.min.js"></script>
 ```
 
 ### npm
@@ -207,11 +207,11 @@ CoolhandJS.detach(document.getElementById('content'));
 
 ### `CoolhandJS.version`
 
-The SDK version string (e.g. `"0.6.1"`).
+The SDK version string (e.g. `"0.6.2"`).
 
 **Example:**
 ```javascript
-console.log(CoolhandJS.version); // "0.6.1"
+console.log(CoolhandJS.version); // "0.6.2"
 ```
 
 ## HTML Attribute API (Recommended)

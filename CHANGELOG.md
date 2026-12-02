@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] - 2026-12-02
+
+Hardening fixes from a whole-package security review, plus dependency and CI-action updates. No public API or option changes.
+
+### Security
+
+- A stored partial-feedback entry (`data-coolhand-partial-feedbacks`) with a negative, fractional, or inverted (`startOffset` greater than `endOffset`) range is now dropped instead of reaching `Range.setStart`. Previously such an entry on any element threw an `IndexSizeError` out of `init()`, which stopped the remaining elements from attaching and left the auto-attach `MutationObserver` uninstalled for the page. Migration note: entries with invalid offsets are now ignored rather than restored.
+- Calling `init()` again without `clientUniqueId` or `creatorUniqueId` now clears the values from the earlier call, matching how the other options already reset. Previously a previous user's IDs stayed attached to new feedback after a logout/login in a single-page app that re-initializes the widget.
+- A `FeedbackWidget`'s document-level `click` and `keydown` listeners are now removed when the widget is destroyed (`detach()` or re-init). Previously they kept the destroyed widget and its element alive and could still act on them.
+
+### Fixed
+
+- `destroy()` now also drops the destroyed partial-feedback managers, so a later `attachPartialFeedback()` on the same element creates a fresh manager instead of returning the destroyed one.
+
+### Internal
+
+- Bumped dev dependencies jest, prettier, `@babel/core`, and transitive dev-server packages (http-proxy-middleware, fast-uri, launch-editor, follow-redirects, compression, handlebars, proxy-addr, shell-quote), and the `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact` and `softprops/action-gh-release` GitHub Actions (still pinned by commit SHA) (#103, #98, #97, #96, #95, #94, #93, #92, #87, #86, #73, #100, #91, #90, #89)
+- Reformatted `src/` with prettier 3.9.8 (formatting only)
+
+### Documentation
+
+- Renamed the contributor instructions file `CLAUDE.md` to `AGENTS.md` and updated references (#84)
+- The `prep-release` skill now credits outside and first-time contributors (#99)
+
 ## [0.6.1] - 2026-09-19
 
 Security and robustness fixes to the widget, plus the publish pipeline, CI hardening, and dependency updates. No public API or option changes.
