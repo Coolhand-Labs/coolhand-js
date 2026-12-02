@@ -31,7 +31,10 @@ interface PartialFeedbackWidgetOptions {
   originalOutput: string;
   position: WidgetPosition;
   options: PartialFeedbackOptions;
-  onFeedbackSubmitted: (entry: PartialFeedbackEntry, response: FeedbackApiResponse) => void;
+  onFeedbackSubmitted: (
+    entry: PartialFeedbackEntry,
+    response: FeedbackApiResponse
+  ) => void;
   onClose: () => void;
   existingEntry: PartialFeedbackEntry | null;
 }
@@ -47,7 +50,10 @@ export class PartialFeedbackWidget {
   private originalOutput: string;
   private position: WidgetPosition;
   private options: PartialFeedbackOptions;
-  private onFeedbackSubmitted: (entry: PartialFeedbackEntry, response: FeedbackApiResponse) => void;
+  private onFeedbackSubmitted: (
+    entry: PartialFeedbackEntry,
+    response: FeedbackApiResponse
+  ) => void;
   private onClose: () => void;
   private existingEntry: PartialFeedbackEntry | null;
 
@@ -113,7 +119,10 @@ export class PartialFeedbackWidget {
     this.container = document.createElement('div');
     this.container.className = 'coolhand-partial-widget-container';
     this.container.setAttribute('role', 'dialog');
-    this.container.setAttribute('aria-label', 'Provide feedback on selected text');
+    this.container.setAttribute(
+      'aria-label',
+      'Provide feedback on selected text'
+    );
 
     if (this.useShadowDOM) {
       this.shadowRoot = this.container.attachShadow({ mode: 'open' });
@@ -136,7 +145,9 @@ export class PartialFeedbackWidget {
     // Focus first option for keyboard users
     setTimeout(() => {
       const root = this.shadowRoot || this.container;
-      const firstOption = root?.querySelector('.coolhand-option') as HTMLElement;
+      const firstOption = root?.querySelector(
+        '.coolhand-option'
+      ) as HTMLElement;
       if (firstOption) firstOption.focus();
     }, 50);
   }
@@ -149,7 +160,10 @@ export class PartialFeedbackWidget {
 
     if (effectiveScheme === 'system') {
       if (typeof window !== 'undefined' && window.matchMedia) {
-        effectiveScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        effectiveScheme = window.matchMedia('(prefers-color-scheme: dark)')
+          .matches
+          ? 'dark'
+          : 'light';
       } else {
         effectiveScheme = 'light';
       }
@@ -198,7 +212,9 @@ export class PartialFeedbackWidget {
             <span aria-hidden="true">${closeIcon}</span>
           </button>
         </div>
-        ${isEditing ? `
+        ${
+          isEditing
+            ? `
         <div class="coolhand-partial-explanation">
           <textarea
             class="coolhand-partial-textarea"
@@ -207,7 +223,9 @@ export class PartialFeedbackWidget {
             rows="2"
           ></textarea>
         </div>
-        ` : ''}
+        `
+            : ''
+        }
       </div>
     `;
 
@@ -249,11 +267,16 @@ export class PartialFeedbackWidget {
     });
 
     // Set up explanation textarea if present
-    const textarea = root.querySelector('.coolhand-partial-textarea') as HTMLTextAreaElement;
+    const textarea = root.querySelector(
+      '.coolhand-partial-textarea'
+    ) as HTMLTextAreaElement;
     if (textarea) {
       // Set via .value rather than interpolating into innerHTML so stored text can't inject markup
       textarea.value = this.explanationText;
-      textarea.addEventListener('input', this.handleExplanationInput.bind(this));
+      textarea.addEventListener(
+        'input',
+        this.handleExplanationInput.bind(this)
+      );
       textarea.addEventListener('blur', this.handleExplanationBlur.bind(this));
     }
   }
@@ -265,21 +288,24 @@ export class PartialFeedbackWidget {
     if (!this.feedbackButtons) return;
 
     const buttons = Array.from(this.feedbackButtons) as HTMLElement[];
-    const activeElement = this.shadowRoot?.activeElement ?? document.activeElement;
+    const activeElement =
+      this.shadowRoot?.activeElement ?? document.activeElement;
     const currentIndex = buttons.findIndex((btn) => btn === activeElement);
 
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowDown': {
         e.preventDefault();
-        const nextIndex = currentIndex < buttons.length - 1 ? currentIndex + 1 : 0;
+        const nextIndex =
+          currentIndex < buttons.length - 1 ? currentIndex + 1 : 0;
         buttons[nextIndex].focus();
         break;
       }
       case 'ArrowLeft':
       case 'ArrowUp': {
         e.preventDefault();
-        const prevIndex = currentIndex > 0 ? currentIndex - 1 : buttons.length - 1;
+        const prevIndex =
+          currentIndex > 0 ? currentIndex - 1 : buttons.length - 1;
         buttons[prevIndex].focus();
         break;
       }
@@ -294,7 +320,8 @@ export class PartialFeedbackWidget {
    * Handle feedback selection
    */
   private handleFeedback(selectedBtn: HTMLElement): void {
-    const feedbackType = selectedBtn.dataset.feedback as FeedbackType | undefined;
+    const feedbackType = selectedBtn.dataset.feedback as
+      FeedbackType | undefined;
     if (!feedbackType) return;
 
     // Update visual state
@@ -318,7 +345,8 @@ export class PartialFeedbackWidget {
   private async submitFeedback(): Promise<void> {
     if (this.selectedType === null) return;
 
-    const isUpdate = this.existingEntry !== null && this.existingEntry.id !== null;
+    const isUpdate =
+      this.existingEntry !== null && this.existingEntry.id !== null;
 
     // Create entry
     const entry: PartialFeedbackEntry = this.currentEntry || {
@@ -352,19 +380,23 @@ export class PartialFeedbackWidget {
     };
 
     if (this.options.clientUniqueId) {
-      payload.llm_request_log_feedback.client_unique_id = this.options.clientUniqueId;
+      payload.llm_request_log_feedback.client_unique_id =
+        this.options.clientUniqueId;
     }
 
     if (this.options.creatorUniqueId) {
-      payload.llm_request_log_feedback.creator_unique_id = this.options.creatorUniqueId;
+      payload.llm_request_log_feedback.creator_unique_id =
+        this.options.creatorUniqueId;
     }
 
     if (this.options.coolhandFingerprintId) {
-      payload.llm_request_log_feedback.coolhand_fingerprint_id = this.options.coolhandFingerprintId;
+      payload.llm_request_log_feedback.coolhand_fingerprint_id =
+        this.options.coolhandFingerprintId;
     }
 
     if (this.options.workloadId) {
-      payload.llm_request_log_feedback.workload_hashid = this.options.workloadId;
+      payload.llm_request_log_feedback.workload_hashid =
+        this.options.workloadId;
     }
 
     if (this.explanationText) {
@@ -373,7 +405,8 @@ export class PartialFeedbackWidget {
 
     // Include partial_id when updating an existing partial
     if (isUpdate && this.existingEntry?.partialId) {
-      payload.llm_request_log_feedback.partial_id = this.existingEntry.partialId;
+      payload.llm_request_log_feedback.partial_id =
+        this.existingEntry.partialId;
     }
 
     // Determine URL and method
@@ -399,7 +432,10 @@ export class PartialFeedbackWidget {
 
       const data: FeedbackApiResponse = await response.json();
       const action = isUpdate ? 'updated' : 'submitted';
-      console.log(`[CoolhandJS] Partial feedback ${action} successfully:`, data);
+      console.log(
+        `[CoolhandJS] Partial feedback ${action} successfully:`,
+        data
+      );
 
       // Announce success
       this.announce('Feedback submitted successfully');
@@ -445,9 +481,10 @@ export class PartialFeedbackWidget {
    * Determine whether to show explanation prompt
    */
   private shouldShowExplanation(): boolean {
-    const rate = typeof this.options.explanationSample === 'number'
-      ? Math.max(0, Math.min(1, this.options.explanationSample))
-      : 1;
+    const rate =
+      typeof this.options.explanationSample === 'number'
+        ? Math.max(0, Math.min(1, this.options.explanationSample))
+        : 1;
 
     if (rate === 0) return false;
     if (rate === 1) return true;
@@ -484,10 +521,17 @@ export class PartialFeedbackWidget {
       widget.appendChild(explanationDiv);
 
       // Attach events
-      const textarea = explanationDiv.querySelector('.coolhand-partial-textarea') as HTMLTextAreaElement;
-      const submitBtn = explanationDiv.querySelector('.coolhand-partial-submit');
+      const textarea = explanationDiv.querySelector(
+        '.coolhand-partial-textarea'
+      ) as HTMLTextAreaElement;
+      const submitBtn = explanationDiv.querySelector(
+        '.coolhand-partial-submit'
+      );
 
-      textarea?.addEventListener('input', this.handleExplanationInput.bind(this));
+      textarea?.addEventListener(
+        'input',
+        this.handleExplanationInput.bind(this)
+      );
       textarea?.addEventListener('blur', this.handleExplanationBlur.bind(this));
       submitBtn?.addEventListener('click', (e: Event) => {
         e.stopPropagation();
@@ -589,19 +633,23 @@ export class PartialFeedbackWidget {
     };
 
     if (this.options.clientUniqueId) {
-      payload.llm_request_log_feedback.client_unique_id = this.options.clientUniqueId;
+      payload.llm_request_log_feedback.client_unique_id =
+        this.options.clientUniqueId;
     }
 
     if (this.options.creatorUniqueId) {
-      payload.llm_request_log_feedback.creator_unique_id = this.options.creatorUniqueId;
+      payload.llm_request_log_feedback.creator_unique_id =
+        this.options.creatorUniqueId;
     }
 
     if (this.options.coolhandFingerprintId) {
-      payload.llm_request_log_feedback.coolhand_fingerprint_id = this.options.coolhandFingerprintId;
+      payload.llm_request_log_feedback.coolhand_fingerprint_id =
+        this.options.coolhandFingerprintId;
     }
 
     if (this.options.workloadId) {
-      payload.llm_request_log_feedback.workload_hashid = this.options.workloadId;
+      payload.llm_request_log_feedback.workload_hashid =
+        this.options.workloadId;
     }
 
     // Include partial_id to target the specific partial for updates
@@ -610,15 +658,18 @@ export class PartialFeedbackWidget {
     }
 
     try {
-      const response = await fetch(`${this.apiUrl}/${encodeURIComponent(this.currentEntry.id!)}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-API-Key': this.apiKey,
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+      const response = await fetch(
+        `${this.apiUrl}/${encodeURIComponent(this.currentEntry.id!)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': this.apiKey,
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -637,7 +688,10 @@ export class PartialFeedbackWidget {
       this.onFeedbackSubmitted(this.currentEntry, data);
     } catch (error) {
       const err = error as Error;
-      console.error('[CoolhandJS] Error submitting partial feedback explanation:', err);
+      console.error(
+        '[CoolhandJS] Error submitting partial feedback explanation:',
+        err
+      );
 
       if (this.options.onPartialFeedbackError && this.currentEntry) {
         this.options.onPartialFeedbackError(err, this.currentEntry);
@@ -746,7 +800,11 @@ export class PartialFeedbackWidget {
    */
   private close(): void {
     // Send any unsaved explanation before closing
-    if (this.explanationText.trim() && this.currentEntry && !this.isExplanationPending) {
+    if (
+      this.explanationText.trim() &&
+      this.currentEntry &&
+      !this.isExplanationPending
+    ) {
       // Don't await - let it send in background
       this.sendExplanation().catch((err) => {
         console.error('[CoolhandJS] Failed to save explanation on close:', err);

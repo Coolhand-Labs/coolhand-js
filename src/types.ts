@@ -126,7 +126,10 @@ export interface AttachOptions {
   /** Callback fired on feedback submission error */
   onError?: (error: Error) => void;
   /** Callback fired when revised output is sent (for textarea/input elements) */
-  onRevisedOutput?: (revisedOutput: string, response: FeedbackApiResponse) => void;
+  onRevisedOutput?: (
+    revisedOutput: string,
+    response: FeedbackApiResponse
+  ) => void;
   /**
    * Auto-generated fingerprint ID from cookie (set internally by CoolhandFeedback)
    * @internal
@@ -269,7 +272,10 @@ export interface PartialFeedbackOptions {
   /** Probability (0-1) of showing explanation prompt. Default: 1 */
   explanationSample?: number;
   /** Callback fired on successful partial feedback submission */
-  onPartialFeedbackSuccess?: (entry: PartialFeedbackEntry, response: FeedbackApiResponse) => void;
+  onPartialFeedbackSuccess?: (
+    entry: PartialFeedbackEntry,
+    response: FeedbackApiResponse
+  ) => void;
   /** Callback fired on partial feedback submission error */
   onPartialFeedbackError?: (error: Error, entry: PartialFeedbackEntry) => void;
   /** Client unique ID for tracking */

@@ -22,7 +22,8 @@ const FEEDBACK_TYPES: readonly string[] = ['down', 'neutral', 'up'];
  */
 function isValidEntry(entry: unknown): entry is PartialFeedbackEntry {
   if (typeof entry !== 'object' || entry === null) return false;
-  const { range, feedbackType, explanation } = entry as Partial<PartialFeedbackEntry>;
+  const { range, feedbackType, explanation } =
+    entry as Partial<PartialFeedbackEntry>;
   return (
     typeof range === 'object' &&
     range !== null &&
@@ -213,10 +214,14 @@ export class PartialFeedbackManager {
       if (parsed.version === 1 && Array.isArray(parsed.entries)) {
         this.entries = parsed.entries.filter(isValidEntry);
         if (this.entries.length !== parsed.entries.length) {
-          console.warn('[CoolhandJS] Ignored malformed partial feedback entries');
+          console.warn(
+            '[CoolhandJS] Ignored malformed partial feedback entries'
+          );
         }
       } else {
-        console.warn('[CoolhandJS] Invalid partial feedbacks format, resetting');
+        console.warn(
+          '[CoolhandJS] Invalid partial feedbacks format, resetting'
+        );
         this.entries = [];
       }
     } catch {
@@ -273,7 +278,10 @@ export class PartialFeedbackManager {
    * Handle keyup events for selection detection (Shift+Arrow keys)
    */
   private handleKeyUp(e: KeyboardEvent): void {
-    if (e.shiftKey && (e.key.startsWith('Arrow') || e.key === 'End' || e.key === 'Home')) {
+    if (
+      e.shiftKey &&
+      (e.key.startsWith('Arrow') || e.key === 'End' || e.key === 'Home')
+    ) {
       this.processSelection();
     }
   }
@@ -405,7 +413,9 @@ export class PartialFeedbackManager {
   /**
    * Calculate text offsets within the target element
    */
-  private calculateTextOffsets(range: Range): { start: number; end: number } | null {
+  private calculateTextOffsets(
+    range: Range
+  ): { start: number; end: number } | null {
     const treeWalker = document.createTreeWalker(
       this.targetElement,
       NodeFilter.SHOW_TEXT,
@@ -443,7 +453,10 @@ export class PartialFeedbackManager {
   /**
    * Show the partial feedback widget for a new selection
    */
-  private showWidgetForSelection(textRange: TextRange, selection: Selection): void {
+  private showWidgetForSelection(
+    textRange: TextRange,
+    selection: Selection
+  ): void {
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
 
@@ -458,7 +471,8 @@ export class PartialFeedbackManager {
         selectionRect: rect,
       },
       options: this.options,
-      onFeedbackSubmitted: (entry, response): void => this.handleFeedbackSubmitted(entry, response, selection),
+      onFeedbackSubmitted: (entry, response): void =>
+        this.handleFeedbackSubmitted(entry, response, selection),
       onClose: (): void => this.handleWidgetClose(),
       existingEntry: null,
     });
@@ -770,7 +784,9 @@ export class PartialFeedbackManager {
   /**
    * Find the entry for a highlight element
    */
-  private findEntryForHighlight(highlight: HTMLElement): PartialFeedbackEntry | null {
+  private findEntryForHighlight(
+    highlight: HTMLElement
+  ): PartialFeedbackEntry | null {
     const feedbackId = highlight.getAttribute('data-feedback-id');
 
     // First try to find by ID
@@ -787,7 +803,10 @@ export class PartialFeedbackManager {
   private calculateAggregateScore(): number {
     if (this.entries.length === 0) return 0;
     const weights: Record<string, number> = { up: 1, neutral: 0, down: -1 };
-    const sum = this.entries.reduce((total, entry) => total + (weights[entry.feedbackType] ?? 0), 0);
+    const sum = this.entries.reduce(
+      (total, entry) => total + (weights[entry.feedbackType] ?? 0),
+      0
+    );
     return sum / this.entries.length;
   }
 
@@ -845,7 +864,9 @@ export class PartialFeedbackManager {
         "You can highlight anything in this section and leave feedback on what's right/wrong/could be improved"
       );
 
-      const currentPosition = window.getComputedStyle(this.targetElement).position;
+      const currentPosition = window.getComputedStyle(
+        this.targetElement
+      ).position;
       if (currentPosition === 'static') {
         this.targetElement.style.position = 'relative';
       }
@@ -853,7 +874,9 @@ export class PartialFeedbackManager {
       this.targetElement.appendChild(this.summaryPixel);
     }
 
-    this.summaryPixel.style.backgroundColor = this.getColorForScore(this.calculateAggregateScore());
+    this.summaryPixel.style.backgroundColor = this.getColorForScore(
+      this.calculateAggregateScore()
+    );
   }
 
   private removeSummaryPixel(): void {
@@ -887,10 +910,22 @@ export class PartialFeedbackManager {
       `.${PARTIAL_HIGHLIGHT_CLASS}`
     );
     highlights.forEach((highlight) => {
-      highlight.removeEventListener('mouseenter', this.boundHighlightMouseEnter as EventListener);
-      highlight.removeEventListener('mouseleave', this.boundHighlightMouseLeave as EventListener);
-      highlight.removeEventListener('focus', this.boundHighlightFocus as EventListener);
-      highlight.removeEventListener('keydown', this.boundHighlightKeyDown as EventListener);
+      highlight.removeEventListener(
+        'mouseenter',
+        this.boundHighlightMouseEnter as EventListener
+      );
+      highlight.removeEventListener(
+        'mouseleave',
+        this.boundHighlightMouseLeave as EventListener
+      );
+      highlight.removeEventListener(
+        'focus',
+        this.boundHighlightFocus as EventListener
+      );
+      highlight.removeEventListener(
+        'keydown',
+        this.boundHighlightKeyDown as EventListener
+      );
     });
 
     // Note: We preserve highlights in the DOM (data persists)
