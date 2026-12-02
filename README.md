@@ -69,11 +69,11 @@ npm install coolhand
 git clone https://github.com/Coolhand-Labs/coolhand-js.git
 cd coolhand-js
 
-# Install dependencies
-npm install
+# Install dependencies (pnpm is pinned via Corepack: run `corepack enable` once)
+pnpm install
 
 # Build the library
-npm run build
+pnpm run build
 
 # Output will be in dist/coolhand.min.js
 ```

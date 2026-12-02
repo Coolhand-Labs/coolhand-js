@@ -170,7 +170,7 @@
 
             if (typeof CoolhandJS === 'undefined') {
                 status.className = 'status error';
-                status.textContent = '❌ CoolhandJS not loaded. Run "npm run dev" first.';
+                status.textContent = '❌ CoolhandJS not loaded. Run "pnpm run dev" first.';
                 return;
             }
 
@@ -188,7 +188,7 @@
             const status = document.getElementById('status');
             if (typeof CoolhandJS === 'undefined') {
                 status.className = 'status error';
-                status.textContent = '⚠️ CoolhandJS library not loaded. Make sure to run "npm run dev" first.';
+                status.textContent = '⚠️ CoolhandJS library not loaded. Make sure to run "pnpm run dev" first.';
             } else {
                 status.className = 'status';
                 status.textContent = 'ℹ️ Ready to initialize with your API key';

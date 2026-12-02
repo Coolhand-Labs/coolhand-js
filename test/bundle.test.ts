@@ -15,7 +15,7 @@ describe('Bundle tests', () => {
       const bundlePath = path.resolve(__dirname, '../dist/coolhand.min.js');
 
       if (!fs.existsSync(bundlePath)) {
-        throw new Error('Minified bundle not found. Run `npm run build` first.');
+        throw new Error('Minified bundle not found. Run `pnpm run build` first.');
       }
 
       const bundleCode = fs.readFileSync(bundlePath, 'utf-8');
@@ -82,7 +82,7 @@ describe('Bundle tests', () => {
       const devPath = path.resolve(__dirname, '../dist/coolhand.js');
 
       if (!fs.existsSync(minPath) || !fs.existsSync(devPath)) {
-        throw new Error('Bundles not found. Run `npm run build` first.');
+        throw new Error('Bundles not found. Run `pnpm run build` first.');
       }
 
       const minSize = fs.statSync(minPath).size;

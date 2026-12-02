@@ -28,9 +28,9 @@ Review all code changes since the last release tag for accessibility issues, aut
 
 ### Step 3: Run Automated Accessibility Tests
 
-1. Execute `npm run test:a11y` to run the accessibility test suite
+1. Execute `pnpm run test:a11y` to run the accessibility test suite
 2. Document any failures with their specific messages
-3. Also run `npm run lint` to catch any linting issues related to accessibility
+3. Also run `pnpm run lint` to catch any linting issues related to accessibility
 
 ### Step 4: Manual Code Review
 
@@ -85,7 +85,7 @@ For each changed file, audit against this WCAG 2.1 AA checklist:
 
 When auto-fixing:
 1. Make the change
-2. Run `npm run test:a11y` to verify fix doesn't break anything
+2. Run `pnpm run test:a11y` to verify fix doesn't break anything
 3. Document what was fixed in your summary
 
 **HIGH IMPACT / REQUIRES USER DECISION - Flag these:**
@@ -115,7 +115,7 @@ Provide a structured summary:
 - List of files audited
 
 ### Automated Test Results
-- Pass/fail status of npm run test:a11y
+- Pass/fail status of pnpm run test:a11y
 - Any new failures introduced
 
 ### Auto-Fixed Issues (Low Risk)
@@ -145,7 +145,7 @@ This project follows specific patterns documented in AGENTS.md:
 
 ## Quality Assurance
 
-1. Always run `npm run test:a11y` after making any fixes
+1. Always run `pnpm run test:a11y` after making any fixes
 2. Verify fixes don't introduce new issues
 3. If uncertain about a fix's impact, flag it for user decision
 4. Document all changes clearly for commit messages

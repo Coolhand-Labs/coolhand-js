@@ -428,7 +428,7 @@ In conclusion, the results indicate strong performance across all metrics, with 
 
             // Check if CoolhandJS library is loaded
             if (typeof CoolhandJS === 'undefined') {
-                initStatus.innerHTML = '<span class="text-red-600 dark:text-red-400">⚠️ CoolhandJS library not loaded. Make sure to run "npm run dev" first.</span>';
+                initStatus.innerHTML = '<span class="text-red-600 dark:text-red-400">⚠️ CoolhandJS library not loaded. Make sure to run "pnpm run dev" first.</span>';
                 initButton.disabled = true;
                 initButton.className += ' opacity-50 cursor-not-allowed';
                 return;

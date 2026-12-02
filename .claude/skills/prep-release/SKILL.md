@@ -72,7 +72,7 @@ regardless of what an individual PR's diff already contains.
      flakiness. Note that GitHub Actions in `.github/workflows/` are pinned
      by commit SHA with a version comment; a Dependabot action bump changes
      what runs in the release pipeline itself, so read what changed. After
-     one Dependabot PR merges, others touching `package-lock.json` will
+     one Dependabot PR merges, others touching `pnpm-lock.yaml` will
      often conflict; the fix is a `@dependabot rebase` comment, which you
      should suggest to the user rather than post yourself.
 3. **Classify each PR's author** and record it in a running contributor
@@ -288,7 +288,7 @@ reports both.
      Discoverability section.
    - `AGENTS.md` and `CONTRIBUTING.md` themselves — the commands listed
      should still exist in `package.json` `scripts` (for instance, confirm
-     every `npm run` script named in `AGENTS.md`'s "Running individual
+     every `pnpm run` script named in `AGENTS.md`'s "Running individual
      tools" list is actually defined) and the release instructions should
      still match `.github/workflows/publish.yml` and `release.yml`.
 2. **Cross-SDK alignment.** Per `AGENTS.md`, the README/docs structure
@@ -411,13 +411,13 @@ If the confirmed `X.Y.Z` differs from the branch's provisional name,
 rename the branch (`git branch -m release/v<old> release/v<new>`) before
 continuing. Then:
 
-1. Write `X.Y.Z` to `package.json`, and run `npm install --package-lock-only`
-   so `package-lock.json`'s top-level `version` fields match too. (There is
+1. Write `X.Y.Z` to `package.json`. `pnpm-lock.yaml` does not record the
+   package's own version, so there is no lockfile step. (There is
    no `src/version.ts`: `webpack.config.mjs` injects the version from
    `package.json` at build time.)
 2. Turn the `[Unreleased]` heading into `## [X.Y.Z] - <today's date>`.
 3. Update every hardcoded copy of the old version. Find them with
-   `grep -rn "<old-version>" . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude=package-lock.json`
+   `grep -rn "<old-version>" . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude=pnpm-lock.yaml`
    and update each one that refers to *this package's* version. At the
    time of writing that is `README.md` (the jsDelivr CDN pin and the
    GitHub release-download URL in the install section, and the
@@ -428,15 +428,15 @@ continuing. Then:
 
 ## Phase 4: Validate the release branch
 
-1. Run `npm run lint && npm run typecheck && npm test` on `release/vX.Y.Z`
+1. Run `pnpm run lint && pnpm run typecheck && pnpm test` on `release/vX.Y.Z`
    — this mirrors CI's `lint` and `test` workflows and is the same gate
-   `AGENTS.md` requires before any commit. Also run `npm run format:check`.
-   Then run `npm run build` and confirm it succeeds (it produces both the
+   `AGENTS.md` requires before any commit. Also run `pnpm run format:check`.
+   Then run `pnpm run build` and confirm it succeeds (it produces both the
    unminified and minified bundles), and run the two checks `AGENTS.md`
    says belong before a release and aren't part of the default gate:
-   `npm run test:bundle` (smoke-tests the built `dist/coolhand.min.js` in a
+   `pnpm run test:bundle` (smoke-tests the built `dist/coolhand.min.js` in a
    `vm` context — this is what actually validates the artifact that ships,
-   not just the source) and `npm run test:a11y` (the jest-axe suite). All
+   not just the source) and `pnpm run test:a11y` (the jest-axe suite). All
    of lint, typecheck, tests, format, build, bundle smoke test, and a11y
    must be clean before continuing — a release doesn't ship on a red
    build. If any fail, fixing genuine bugs on `release/vX.Y.Z` (the same
@@ -447,7 +447,7 @@ continuing. Then:
    failures instead of guessing.
 
 2. **Verify the artifacts the release pipeline depends on.** After
-   `npm run build`, confirm `dist/coolhand.js`, `dist/coolhand.js.map`,
+   `pnpm run build`, confirm `dist/coolhand.js`, `dist/coolhand.js.map`,
    `dist/coolhand.min.js`, and `dist/coolhand.min.js.map` exist (these are
    attached to the GitHub Release by `release.yml`, and
    `package.json`'s `main` points at `dist/coolhand.js`), and that
@@ -460,13 +460,13 @@ continuing. Then:
    version (`node -e "..."` against `dist/coolhand.js`, or grep for the
    version string) so a stale build can't be mistaken for the release.
 
-3. Run `npm audit` (full, not just `--omit=dev`) and note anything
-   high/critical — CI's `lint.yml` only runs `npm audit --omit=dev
-   --audit-level=high`, so this is the one point that also catches a
+3. Run `pnpm audit` (full, not just `--prod`) and note anything
+   high/critical — CI's `lint.yml` only runs `pnpm audit --prod
+   --audit-level high`, so this is the one point that also catches a
    high/critical vulnerability in a dev-only dependency (a build-toolchain
    compromise is still a release risk) before it ships.
 
-4. Judge coverage on quality, not just the `npm run test:coverage`
+4. Judge coverage on quality, not just the `pnpm run test:coverage`
    percentage: `jest.config.mjs` enforces global and per-file thresholds
    (with deliberately low floors for `partial-feedback-manager.ts` and
    `partial-feedback-widget.ts`), so a green run doesn't mean those files
@@ -491,7 +491,7 @@ continuing. Then:
    `examples/simple.html`, and `examples/demo.html` exercise the real
    bundle in a real browser, which jsdom tests can't fully cover
    (rendering, shadow DOM styling, cookies). If browser tooling is
-   available, start `npm run dev` (serves `http://localhost:3333`, run it
+   available, start `pnpm run dev` (serves `http://localhost:3333`, run it
    in the background), load each example, confirm the widget renders,
    opens, and submits without console errors, then **stop the dev server
    before continuing** — don't leave it running. Fingerprint-cookie
@@ -523,7 +523,7 @@ continuing. Then:
      on coolhand-node or coolhand-ruby.
    - Red-team findings split into fixed vs. flagged-for-decision.
    - Phase 4's lint/typecheck/test/format/build/bundle/a11y result, the
-     artifact and `npm pack --dry-run` check, the `npm audit` result, the
+     artifact and `npm pack --dry-run` check, the `pnpm audit` result, the
      `a11y-release-reviewer` outcome, and the browser smoke test result
      (pass/fail/skipped).
    - A clear go/no-go verdict for this release, with the blocking items
@@ -546,8 +546,7 @@ continuing. Then:
 
 ## Safety
 
-- Bumping `package.json`'s version, running `npm install --package-lock-only`,
-  updating hardcoded version strings in the README/docs, and finalizing the
+- Bumping `package.json`'s version, updating hardcoded version strings in the README/docs, and finalizing the
   CHANGELOG heading are all in scope and don't need a stop-and-ask —
   they're mechanical and reversible, being commits on a disposable
   `release/vX.Y.Z` branch rather than `main`. They happen in Phase 3,
@@ -567,7 +566,7 @@ continuing. Then:
   the Phase 5 PR yourself. Tagging and publishing are the user's action
   once they've reviewed and merged this skill's PR, not something this
   skill does — the tag push is what triggers the npm publish workflow.
-- Any server you start (e.g. `npm run dev` for the browser smoke test)
+- Any server you start (e.g. `pnpm run dev` for the browser smoke test)
   must be terminated before the skill finishes.
 
 ## Rationalizations to resist
@@ -585,7 +584,7 @@ continuing. Then:
   coverage are different questions — the per-file coverage floors here are
   low on purpose. A red build blocks release; a green build with hollow
   tests doesn't guarantee anything.
-- *"`npm test` passed, so the bundle is fine."* The default `npm test`
+- *"`pnpm test` passed, so the bundle is fine."* The default `pnpm test`
   excludes `bundle.test.ts` and the accessibility suite; the UMD bundle and
   a11y are exactly what `test:bundle` and `test:a11y` cover, and the bundle
   is the thing users actually load.

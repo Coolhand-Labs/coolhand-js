@@ -42,7 +42,7 @@ completes.
    (mirrors what CI runs as separate lint/typecheck and test jobs):
 
    ```bash
-   npm run lint && npm run typecheck && npm test
+   pnpm run lint && pnpm run typecheck && pnpm test
    ```
 
    Treat any failing line (lint error, type error, or test failure) as a
@@ -51,8 +51,8 @@ completes.
 
    If the diff touches anything under `src/` that renders UI (`feedback-widget.ts`,
    `partial-feedback-widget.ts`, `src/styles/`, `src/icons/`), also run
-   `npm run test:a11y` — the accessibility suite is not part of the default
-   `npm test` gate.
+   `pnpm run test:a11y` — the accessibility suite is not part of the default
+   `pnpm test` gate.
 
    Also run `git status --short`. Brand-new untracked files (`??`) don't
    show up in `git diff origin/main` at all, which would let a new file
@@ -159,7 +159,7 @@ host-page isolation, and the public bundle surface.
   loading/disabled state
 - Inefficiencies or unnecessary complexity
 - Violations of the project conventions in `AGENTS.md` and the ESLint /
-  Prettier config (`npm run lint`, `npm run format:check`)
+  Prettier config (`pnpm run lint`, `pnpm run format:check`)
 - TypeScript best practices: `any`/loose typing where a precise interface
   was possible, non-null assertions (`!`) or casts papering over a missing
   check
@@ -207,7 +207,7 @@ host-page isolation, and the public bundle surface.
   scanned but gains content later — stays accurate in `docs/attaching.md`
   if the scanning logic changed.
 - New or changed interactive UI keeps keyboard access, focus management,
-  ARIA labelling, and contrast (WCAG 2.1 AA); `npm run test:a11y` passes.
+  ARIA labelling, and contrast (WCAG 2.1 AA); `pnpm run test:a11y` passes.
 
 **npm package / public-API discipline**
 - The public surface is the default export of `src/index.ts`, the
@@ -266,10 +266,10 @@ host-page isolation, and the public bundle surface.
 Once the loop converges (or stops early per the rules above), run:
 
 ```bash
-npm run lint && npm run typecheck && npm test && npm run format:check
+pnpm run lint && pnpm run typecheck && pnpm test && pnpm run format:check
 ```
 
-(plus `npm run test:a11y` if any UI code changed) and include the result
+(plus `pnpm run test:a11y` if any UI code changed) and include the result
 in the final summary. If `format:check` fails only on files this branch
 did not touch, report it rather than reformatting unrelated files.
 
@@ -310,5 +310,5 @@ After the loop exits, output:
 - Never force-push or amend existing commits as part of this loop.
 - The skill only edits the working tree; committing and pushing stays with
   the user.
-- If you start `npm run dev` (or any server) to check something in a
+- If you start `pnpm run dev` (or any server) to check something in a
   browser, terminate it before finishing the round.
