@@ -99,8 +99,10 @@ To cut a release:
 
 1. Run the `/prep-release` Claude Code skill (`.claude/skills/prep-release/SKILL.md`). It triages open PRs and merges the ones you choose, then opens a `release/vX.Y.Z` PR containing the changelog entry, the version bump (`package.json` and the version strings in the README and `docs/`), and a security review, after running the full lint/typecheck/test/build/bundle/a11y gate. Feature and fix PRs never edit `CHANGELOG.md` or `package.json`'s version — this step owns both.
 2. Review and merge that release PR into `main`.
-3. Tag the merge commit `vX.Y.Z` and push only that tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. (Avoid `git push --tags`, which pushes every local tag and would trigger a publish run for any stray one.) The `publish` job waits on the `npm-publish` environment, so it may need approval in the Actions UI.
+3. Tag the merge commit `vX.Y.Z` and push only that tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. (Avoid `git push --tags`, which pushes every local tag and would trigger a publish run for any stray one.) The `publish` job waits on the `npm-publish` environment, which has a 15-minute wait timer (no required reviewer), so it starts on its own after that.
 4. `publish.yml` builds, tests, and verifies the tag matches `package.json`'s version before publishing — a mismatch fails the workflow instead of publishing. [`release.yml`](.github/workflows/release.yml) runs independently off the same tag to cut the GitHub Release with build artifacts attached.
+
+Steps 2–4 plus the hand-written release notes can be done by the `/finish-release` Claude Code skill (`.claude/skills/finish-release/SKILL.md`) once you've reviewed the release PR: it checks the PR, version strings and CI are all green, squash-merges, pushes only the tag, waits for `release.yml` to create the GitHub Release, and puts the notes above GitHub's generated list. It never runs `npm publish`; CI does.
 
 ### One-time setup (already done for this repo)
 

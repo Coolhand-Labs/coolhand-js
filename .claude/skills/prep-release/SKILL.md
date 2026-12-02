@@ -542,7 +542,8 @@ continuing. Then:
      `npm-publish` environment, which may wait for approval in the Actions
      UI) and, independently, `release.yml` (the GitHub Release with
      `dist/coolhand*.js` attached). No local `npm publish` is needed or
-     wanted.
+     wanted. `/finish-release` automates the merge, tag and release-notes
+     steps once the user has reviewed the PR.
 
 ## Safety
 
