@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [0.6.2] - 2026-12-02
 
-Hardening fixes from a whole-package security review, plus dependency and CI-action updates. No public API or option changes.
+Hardening fixes from a whole-package security review, plus dependency and CI-action updates and a switch of the contributor tooling from npm to pnpm. No public API or option changes.
 
 ### Security
 
@@ -19,9 +19,15 @@ Hardening fixes from a whole-package security review, plus dependency and CI-act
 
 - `destroy()` now also drops the destroyed partial-feedback managers, so a later `attachPartialFeedback()` on the same element creates a fresh manager instead of returning the destroyed one.
 
+### Changed
+
+- Contributor tooling and CI now use pnpm (`packageManager` is pinned in `package.json`; `package-lock.json` is replaced by `pnpm-lock.yaml`). The published package and its install instructions are unchanged, and the build output is byte-identical. Contributors need Node 22.13 or newer to run pnpm; the package itself is still tested on Node 18, 20 and 22 (#102)
+- Development tooling now needs newer Node versions: ESLint 10 requires Node 20.19 or newer, and webpack-dev-server 6 (`pnpm run dev`) requires Node 22.15 or newer. Neither affects the shipped bundle or the supported browser and consumer environments (#111, #107)
+
 ### Internal
 
-- Bumped dev dependencies jest, prettier, `@babel/core`, and transitive dev-server packages (http-proxy-middleware, fast-uri, launch-editor, follow-redirects, compression, handlebars, proxy-addr, shell-quote), and the `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact` and `softprops/action-gh-release` GitHub Actions (still pinned by commit SHA) (#103, #98, #97, #96, #95, #94, #93, #92, #87, #86, #73, #100, #91, #90, #89)
+- Bumped dev dependencies: jest, prettier, `@babel/core`, terser, eslint 10 with typescript-eslint 8.74 (the lockfile's old typescript-eslint blocked ESLint 10, so the two are bumped together and `@eslint/js` is now declared explicitly), webpack-dev-server 6.1, and transitive dev-server and build packages (http-proxy-middleware, fast-uri, launch-editor, follow-redirects, compression, handlebars, proxy-addr, shell-quote, cross-spawn, qs, express, websocket-driver, webpack-dev-middleware). Several of these clear high and critical advisories in the dev-server toolchain; none are shipped dependencies (#103, #98, #97, #96, #95, #94, #93, #92, #87, #86, #73, #105, #106, #107, #108, #109, #110, #111)
+- Bumped the `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact` and `softprops/action-gh-release` GitHub Actions (still pinned by commit SHA) (#100, #91, #90, #89)
 - Reformatted `src/` with prettier 3.9.8 (formatting only)
 
 ### Documentation
