@@ -43,6 +43,7 @@
     "url": "https://github.com/Coolhand-Labs/coolhand-js/issues"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@types/jest": "^30.0.0",
     "@types/jest-axe": "^3.5.9",
