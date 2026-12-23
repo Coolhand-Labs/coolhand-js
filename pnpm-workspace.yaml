@@ -2,3 +2,10 @@
 # only checks that its prebuilt native binding (an optional dependency) is present, so it does not need to run.
 allowBuilds:
   unrs-resolver: false
+
+# jest's glob@13 and test-exclude's glob@10 / minimatch@9 and @10 sit in the ranges of advisories
+# GHSA-qxr8-q827-836c, GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, and their
+# parents' ranges don't allow the patched majors.
+overrides:
+  glob@<14.0.6: ^14.0.6
+  minimatch@<11.0.8: ^11.0.8
